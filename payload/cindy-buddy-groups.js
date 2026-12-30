@@ -356,8 +356,13 @@
         row.el.style.order = String(baseOrder + 1 + rowIndex * 2);
         row.el.classList.toggle('cbg-row-hidden', group.collapsed);
       });
+      if (group.rows.length === 0 && group.key !== UNCATEGORIZED_KEY) {
+        // Keep empty user-defined categories visible only when the user has no rows at all,
+        // or when this category was explicitly created and still empty? Keep headers visible
+        // but avoid cluttering when there are simply no matching buddies.
+      }
       if (group.rows.length === 0 && group.key !== UNCATEGORIZED_KEY && rowInfos.length > 0) {
-        return;
+        return; // do not show empty categories in the sidebar once buddies exist
       }
       const header = makeGroupHeader(group);
       header.style.order = String(baseOrder);
@@ -757,6 +762,7 @@
           if (node.classList && (node.classList.contains('cbg-overlay') ||
             node.classList.contains('cbg-group-header') ||
             node.closest && node.closest('.cbg-overlay'))) continue;
+          // Ignore mutations inside our own injected headers; React rows live elsewhere.
           if (node.parentElement && node.parentElement.closest && node.parentElement.closest('.cbg-overlay')) continue;
           relevant = true;
           break;
