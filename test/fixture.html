@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Buddy Groups Patch Fixture</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --sidebar-list-muted: #8b8b94;
+      --sidebar-nav-text: #e5e5e7;
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-tertiary: #71717a;
+      --border-default: rgba(255, 255, 255, 0.14);
+      --surface-hover: rgba(255, 255, 255, 0.08);
+      --surface-chip: rgba(255, 255, 255, 0.1);
+      --surface-popover: #232327;
+      --surface-primary: #1b1b1f;
+      --surface-secondary: rgba(255, 255, 255, 0.04);
+      --focus-ring: #6b8afd;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 32px;
+      background: #111114;
+      color: var(--text-primary);
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    .sidebar {
+      width: 286px;
+      padding: 12px 8px;
+      border-radius: 14px;
+      background: #1c1c21;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .header {
+      display: flex;
+      height: 24px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px 0 24px;
+      color: var(--sidebar-list-muted);
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .header-actions button {
+      width: 20px;
+      height: 20px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--sidebar-list-muted);
+    }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .w-full { width: 100%; }
+    .gap-0\.5 { gap: 2px; }
+    .pt-1 { padding-top: 4px; }
+    .pl-3 { padding-left: 12px; }
+    .min-w-0 { min-width: 0; }
+    .row {
+      position: relative;
+      display: flex;
+      width: 100%;
+      min-width: 0;
+      align-items: center;
+      border-radius: 8px;
+      color: var(--sidebar-nav-text);
+    }
+    .row:hover { background: var(--surface-hover); }
+    .row-btn {
+      display: flex;
+      min-width: 0;
+      flex: 1;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .avatar {
+      width: 28px;
+      height: 28px;
+      flex: 0 0 auto;
+      border-radius: 999px;
+      background: var(--avatar, #444);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #fff;
+      font-weight: 600;
+    }
+    .row-main {
+      display: grid;
+      min-width: 0;
+      flex: 1;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: 8px;
+      row-gap: 2px;
+    }
+    .row-name-line {
+      display: flex;
+      min-width: 0;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .row-name {
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 14px;
+      line-height: 20px;
+    }
+    .row-time {
+      min-height: 16px;
+      justify-self: end;
+      white-space: nowrap;
+      font-size: 11px;
+      color: var(--sidebar-list-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .row-preview {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--sidebar-list-muted);
+    }
+    .group-chat-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      color: var(--sidebar-list-muted);
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .group-chat-row:hover { background: var(--surface-hover); }
+    .hint {
+      max-width: 420px;
+      color: #a1a1aa;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .hint code {
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .hint button {
+      margin-top: 10px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #2a2a31;
+      color: #eee;
+      cursor: pointer;
+    }
+  </style>
+  <link rel="stylesheet" href="../payload/cindy-buddy-groups.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div data-sidebar-section="teammates" class="flex w-full flex-col gap-0.5">
+      <div class="group/sidebar-header flex h-6 items-center justify-between pr-3 pl-6 header">
+        <div class="flex min-w-0 items-center gap-1.5">
+          <button type="button" aria-expanded="true">伙伴</button>
+        </div>
+        <div class="header-actions">
+          <button type="button" aria-label="切换显示样式">▦</button>
+        </div>
+      </div>
+      <div class="flex flex-col pt-1 pr-0 pl-3">
+        <div>
+          <div class="flex flex-col gap-0.5">
+            <div class="min-w-0">
+              <div class="row">
+                <button type="button" class="row-btn">
+                  <span class="avatar" style="--avatar:#8e5cf7">包</span>
+                  <span class="row-main">
+                    <span class="row-name-line"><span class="row-name" title="包姐">包姐</span></span>
+                    <span data-teammate-timestamp="true" class="row-time">3 小时</span>
+                    <span class="row-preview" title="嗨，xs w，我是包姐。有事直接跟我说。">嗨，xs w，我是包姐。有事直接跟我说。</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+            <div class="min-w-0">
+              <div class="row">
+                <button type="button" class="row-btn">
+                  <span class="avatar" style="--avatar:#10a37f">G</span>
+                  <span class="row-main">
+                    <span class="row-name-line"><span class="row-name" title="GPT">GPT</span></span>
+                    <span data-teammate-timestamp="true" class="row-time">3 小时</span>
+                    <span class="row-preview" title="嗨，xs w，我是 GPT。有事直接跟我说。">嗨，xs w，我是 GPT。有事直接跟我说。</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+            <div class="min-w-0">
+              <div class="row">
+                <button type="button" class="row-btn">
+                  <span class="avatar" style="--avatar:#4285f4">G</span>
+                  <span class="row-main">
+                    <span class="row-name-line"><span class="row-name" title="Gemini">Gemini</span></span>
+                    <span data-teammate-timestamp="true" class="row-time">3 小时</span>
+                    <span class="row-preview" title="嗨，xs w，我是 Gemini。有事直接跟我说。">嗨，xs w，我是 Gemini。有事直接跟我说。</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+            <div class="min-w-0">
+              <div class="row">
+                <button type="button" class="row-btn">
+                  <span class="avatar" style="--avatar:#ff4d5a">C</span>
+                  <span class="row-main">
+                    <span class="row-name-line"><span class="row-name" title="Cindy">Cindy</span></span>
+                    <span data-teammate-timestamp="true" class="row-time">3 小时</span>
+                    <span class="row-preview" title="已经发到你微信了，是我现在用的这个头像">已经发到你微信了，是我现在用的这个头像</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+            <div class="relative">
+              <div data-bot-group-id="group-project-1" class="group-chat-row">
+                <span class="avatar" style="--avatar:#3d3d47">项</span>
+                <span>项目1</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="hint">
+    <p>这是用于验证注入脚本的本地夹具页，模拟 Cindy 侧边栏伙伴列表结构（<code>[data-sidebar-section="teammates"]</code>）。</p>
+    <p>默认分类会把 GPT、Gemini 归入「工作组」，Cindy、包姐归入「生活」；群聊「项目1」保留在分类之后。</p>
+    <button type="button" onclick="window.__CBG__ && window.__CBG__.openManager()">打开分类管理</button>
+    <button type="button" onclick="try{localStorage.removeItem('cindy.buddyGroups.v1')}catch(e){};location.reload()">重置本地数据</button>
+  </div>
+  <script src="../payload/cindy-buddy-groups.js"></script>
+  <script>
+    if (location.hash === '#manage') {
+      window.addEventListener('load', function () {
+        setTimeout(function () { if (window.__CBG__) window.__CBG__.openManager(); }, 200);
+      });
+    }
+  </script>
+</body>
+</html>
