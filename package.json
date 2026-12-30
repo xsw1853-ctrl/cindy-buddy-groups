@@ -1,0 +1,12 @@
+{
+  "name": "cindy-buddy-groups-patch",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cindy 伙伴自定义分类/分组 需求提案与前端注入原型",
+  "type": "module",
+  "scripts": {
+    "verify": "node test/verify.mjs",
+    "status": "node apply.mjs status"
+  },
+  "license": "MIT"
+}
